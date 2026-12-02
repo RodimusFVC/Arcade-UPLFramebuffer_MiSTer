@@ -63,8 +63,7 @@ localparam CONF_STR = {
 	"P1,Video Options;",
 	"P1ODE,Aspect Ratio,Original,Full screen,[ARC1],[ARC2];",
 	"P1OC,Orientation,Vert,Horz;",
-	"P1OB,HDMI Flip,Off,On;",
-	"P1OM,CRT Flip,Off,On;",
+	"P1OM,Flip Screen,Off,On;",
 	"P1OFH,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
 	"P1O[35:32],H Position (CRT),0,+1,+2,+3,+4,+5,+6,+7,-8,-7,-6,-5,-4,-3,-2,-1;",
 	"P1O[39:36],V Position (CRT),0,+1,+2,+3,+4,+5,+6,+7,-8,-7,-6,-5,-4,-3,-2,-1;",
@@ -365,7 +364,7 @@ wire ce_pix;
 
 wire rotate_ccw  = ~game_flags[7];
 wire no_rotate   = ~game_vert | status[12] | direct_video;
-wire flip        = status[11];
+wire flip        = 1'b0;               // fleet: one "Flip Screen" = the boards' CRT Flip (status[22])
 screen_rotate screen_rotate(.*);
 
 arcade_video #(512,24) arcade_video
