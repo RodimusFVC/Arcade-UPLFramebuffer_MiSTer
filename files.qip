@@ -6,6 +6,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE Arcade-UPLFramebuffer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/uplframebuffer_dispatcher.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/t80sv/t80sv_all.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/mc8123/mc8123.sv
 
 set_global_assignment -name VERILOG_FILE rtl/sound/jt12/hdl/adpcm/jt10_adpcm.v
 set_global_assignment -name VERILOG_FILE rtl/sound/jt12/hdl/adpcm/jt10_adpcm_acc.v
@@ -65,7 +66,6 @@ set_global_assignment -name VERILOG_FILE rtl/sound/jt49/hdl/jt49_div.v
 set_global_assignment -name VERILOG_FILE rtl/sound/jt49/hdl/jt49_eg.v
 set_global_assignment -name VERILOG_FILE rtl/sound/jt49/hdl/jt49_exp.v
 set_global_assignment -name VERILOG_FILE rtl/sound/jt49/hdl/jt49_noise.v
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/sound/UPLFramebuffer_MC8123.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/ninjakd2/ninjakd2_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/ninjakd2/UPLFramebuffer_MAIN.sv
@@ -78,10 +78,11 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/nova2001/nova2001_boar
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/xxmissio/xxmissio_board.sv
 
 set_global_assignment -name VERILOG_FILE rtl/mister_custom/pause.v
+set_global_assignment -name VERILOG_FILE rtl/mister_custom/hiscore.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/mister_custom/controllers.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ram_rom/dpram_dc.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ram_rom/sdram.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ram_rom/sdram_phase_cal.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ram_rom/sdram_phase_ctl.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ram_rom/upl_rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/dispatcher/upl_rom.sv

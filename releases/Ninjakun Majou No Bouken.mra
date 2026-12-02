@@ -1,61 +1,88 @@
 <misterromdescription>
     <name>Ninjakun Majou No Bouken</name>
-    <setname>ninjakun</setname>
-    <parent>ninjakun</parent>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Ninja-Kun</series>
     <year>1984</year>
     <manufacturer>UPL (Taito license)</manufacturer>
-    <series>Ninja-Kun</series>
     <category>Platform</category>
-    <bootleg>no</bootleg>
+
+    <setname>ninjakun</setname>
+    <parent>ninjakun</parent>
     <mameversion>0289</mameversion>
     <rbf>UPLFramebuffer</rbf>
+    <about></about>
 
     <resolution>15kHz</resolution>
     <rotation>horizontal</rotation>
     <flip>yes</flip>
 
     <players>2 (alternating)</players>
-    <joystick>2-way horizontal</joystick>
+    <joystick>2-way</joystick>
+    <special_controls></special_controls>
     <num_buttons>2</num_buttons>
-    <buttons names="Shuriken,Jump,Coin,Start 1P,Start 2P,Pause" default="A,B,Select,Start,R,L"/>
+    <buttons names="Shuriken,Jump,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
 
-    <switches default="AC,EF">
-        <dip bits="0" name="Cabinet" ids="Upright,Cocktail"/>
-        <dip bits="1,2" name="Lives" ids="5,2,3,4"/>
-        <dip bits="3" name="First Bonus" ids="40000,30000"/>
-        <dip bits="4,5" name="Second Bonus" ids="None,Every 30000,Every 70000,Every 50000"/>
-        <dip bits="6" name="Demo Sounds" ids="On,Off"/>
-        <dip bits="7" name="Difficulty" ids="Hard,Normal"/>
-        <dip bits="8,10" name="Coinage" ids="4 Coins/2 Credits,3 Coins/2 Credits,2 Coins/2 Credits,1 Coin/2 Credits,4 Coins/1 Credit,3 Coins/1 Credit,2 Coins/1 Credit,1 Coin/1 Credit"/>
-        <dip bits="11" name="High Score Names" ids="3 Letters,8 Letters"/>
-        <dip bits="12" name="Allow Continue" ids="Yes,No"/>
-        <dip bits="14" name="Free Play" ids="On,Off"/>
-        <dip bits="15" name="Infinite Lives (Free Play)" ids="On,Off"/>
+    <switches default="3F,AC,EF">
+        <dip name="Service Mode" bits="6" ids="Off,On"/>
+        <dip name="Cabinet" bits="8" ids="Upright,Cocktail"/>
+        <dip name="Lives" bits="9,10" ids="2,3,4,5" values="1,2,3,0"/>
+        <dip name="First Bonus" bits="11" ids="30000,40000" values="1,0"/>
+        <dip name="Second Bonus" bits="12,13" ids="No Bonus,Every 30000,Every 50000,Every 70000" values="0,1,3,2"/>
+        <dip name="Demo Sounds" bits="14" ids="Off,On" values="1,0"/>
+        <dip name="Difficulty" bits="15" ids="Normal,Hard" values="1,0"/>
+        <dip name="Coinage" bits="16,18" ids="4C/1C,3C/1C,4C/2C,2C/1C,3C/2C,2C/2C,1C/1C,1C/2C" values="4,5,0,6,1,2,7,3"/>
+        <dip name="High Score Names" bits="19" ids="3 Letters,8 Letters"/>
+        <dip name="Allow Continue" bits="20" ids="No,Yes" values="1,0"/>
+        <dip name="Free Play" bits="22" ids="Off,On" values="1,0"/>
+        <dip name="Infinite Lives (If Free Play)" bits="23" ids="Off,On" values="1,0"/>
     </switches>
 
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="ninjakun.zip">
-        <part name="ninja-1.7a" crc="1c1dc141"/>
-        <part name="ninja-2.7b" crc="39cc7d37"/>
-        <part name="ninja-3.7d" crc="d542bfe3"/>
-        <part name="ninja-4.7e" crc="a57385c6"/>
-        <part name="ninja-6.7n" crc="a74c4297"/>
-        <part name="ninja-7.7p" crc="53a72039"/>
-        <part name="ninja-8.7s" crc="4a99d857"/>
-        <part name="ninja-9.7t" crc="dede49e4"/>
-        <part name="ninja-10.2c" crc="0d55664a"/>
-        <part name="ninja-11.2d" crc="12ff9597"/>
-        <part name="ninja-12.4c" crc="e9b75807"/>
-        <part name="ninja-13.4d" crc="1760ed2c"/>
+        <part crc="1c1dc141" name="ninja-1.7a"/>
+        <part crc="39cc7d37" name="ninja-2.7b"/>
+        <part crc="d542bfe3" name="ninja-3.7d"/>
+        <part crc="a57385c6" name="ninja-4.7e"/>
+        <part crc="a74c4297" name="ninja-6.7n"/>
+        <part crc="53a72039" name="ninja-7.7p"/>
+        <part crc="4a99d857" name="ninja-8.7s"/>
+        <part crc="dede49e4" name="ninja-9.7t"/>
+        <part crc="0d55664a" name="ninja-10.2c"/>
+        <part crc="12ff9597" name="ninja-11.2d"/>
+        <part crc="e9b75807" name="ninja-12.4c"/>
+        <part crc="1760ed2c" name="ninja-13.4d"/>
+        <part repeat="0x30000">00</part>
+        <part crc="164a42c4" name="ninja-5.7h"/>
     </rom>
 
-    <!-- Index 1: ROM -->
-    <rom index="1" md5="none" zip="ninjakun.zip">
-        <part name="ninja-5.7h" crc="164a42c4"/>
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            01 00 00 00 3F 3F F3 AC EF FF 80 00 80 01 02 80
+            03 04 06 05 00 13 00 00 0B 0C 0E 0D 00 14 00 11
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            16
+        </part>
     </rom>
 
-    <!-- Index 5: Config -->
-    <rom index="5"><part>16</part></rom>
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            39 ED 9C 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 E0 A3 00 37 00 20
+            00 00 C0 8C 00 07 22 10
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="62"></nvram>
 
-    <remark>Ninjakun Majou no Bouken (UPL, Taito license)</remark>
+    <remark>Ninjakun Majou No Bouken (UPL (Taito License))</remark>
+    <mratimestamp>20261030000000</mratimestamp>
 </misterromdescription>

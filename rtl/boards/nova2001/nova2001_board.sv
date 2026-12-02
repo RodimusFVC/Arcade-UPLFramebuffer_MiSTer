@@ -9,11 +9,7 @@ module nova2001_board #(parameter RAM_BLOCKS = 12)
     input                pause,
     input          [1:0] variant,
 
-    input          [7:0] keycoin,
-    input          [7:0] pad1,
-    input          [7:0] pad2,
-    input          [7:0] dsw1,
-    input          [7:0] dsw2,
+    input         [47:0] in_ports,
 
     input                crt_flip,
     input  signed  [3:0] h_adj,
@@ -197,7 +193,15 @@ always_ff @(posedge clk) begin
 end
 wire cpu_reset = reset | ~wdog[3];
 
-wire       coin_btn = ~keycoin[6];
+wire [7:0] p0 = in_ports[7:0];
+wire [7:0] p1 = in_ports[15:8];
+wire [7:0] p2 = in_ports[23:16];
+wire [7:0] p3 = in_ports[31:24];
+wire [7:0] p4 = in_ports[39:32];
+wire [7:0] dsw1 = (pkw | v_r5) ? p2 : p3;
+wire [7:0] dsw2 = (pkw | v_r5) ? p3 : p4;
+
+wire       coin_btn = v_r5 ? ~p1[7] : ~p2[0];
 reg        coin_btn_d = 1'b0;
 reg  [2:0] coin_cnt   = 3'd0;
 always_ff @(posedge clk) begin
@@ -208,19 +212,19 @@ always_ff @(posedge clk) begin
 end
 wire coin_n = ~(coin_cnt != 3'd0);
 
-wire [7:0] in0 = {pad1[4], pad1[5], 2'b11, pad1[0], pad1[1], pad1[2], pad1[3]};
-wire [7:0] in1 = {pad2[4], pad2[5], 2'b11, pad2[0], pad2[1], pad2[2], pad2[3]};
-wire [7:0] in2 = {~vblank, 4'b1111, keycoin[1], keycoin[0], coin_n};
+wire [7:0] in0 = p0;
+wire [7:0] in1 = p1;
+wire [7:0] in2 = {~vblank, p2[6:1], coin_n};
 
-wire [7:0] pk_in0 = {~vblank, 1'b1, keycoin[0], 2'b11, pad1[4], pad1[0], pad1[1]};
-wire [7:0] pk_in1 = {keycoin[6], keycoin[3], keycoin[1], 2'b11, pad2[4], pad2[0], pad2[1]};
+wire [7:0] pk_in0 = {~vblank, p0[6:0]};
+wire [7:0] pk_in1 = p1;
 
-wire [7:0] nk_in0 = {2'b00, keycoin[0], 1'b1, pad1[4], pad1[5], pad1[0], pad1[1]};
-wire [7:0] nk_in1 = {~keycoin[6], ~keycoin[3], keycoin[1], 1'b1, pad2[4], pad2[5], pad2[0], pad2[1]};
+wire [7:0] nk_in0 = p0;
+wire [7:0] nk_in1 = p1;
 wire [7:0] nk_in2 = {4'b0000, nk_ctrl, ~vblank, 1'b0};
 
-wire [7:0] r5_in0 = {~vblank, 1'b1, keycoin[0], pad1[4], pad1[3], pad1[2], pad1[0], pad1[1]};
-wire [7:0] r5_in1 = {coin_n, keycoin[3], keycoin[1], pad2[4], pad2[3], pad2[2], pad2[0], pad2[1]};
+wire [7:0] r5_in0 = {~vblank, p0[6:0]};
+wire [7:0] r5_in1 = {coin_n, p1[6:0]};
 
 reg [7:0] cpu_din;
 always_comb begin

@@ -6,11 +6,7 @@ module uplframebuffer_dispatcher
     input                por_reset,
     input                clk_60m,
 
-    input          [7:0] keycoin,
-    input          [7:0] pad1,
-    input          [7:0] pad2,
-    input          [7:0] dsw1,
-    input          [7:0] dsw2,
+    input         [47:0] in_ports,
 
     output               video_hsync, video_vsync,
     output               video_hblank, video_vblank,
@@ -27,12 +23,19 @@ module uplframebuffer_dispatcher
     input                ioctl_download,
     output               ioctl_wait,
 
-    output         [7:0] set_id,
+    input          [7:0] set_id,
 
     input                crt_flip,
     input  signed  [3:0] h_adj,
     input  signed  [3:0] v_adj,
     input                pause,
+
+    // hiscore (top level): main CPU address space; hs_access only while the hiscore module holds the CPUs paused
+    input         [15:0] hs_address,
+    input          [7:0] hs_data_in,
+    output         [7:0] hs_data_out,
+    input                hs_write,
+    input                hs_access,
 
     input                rd_auto,
     input          [1:0] rd_mode,
@@ -141,8 +144,7 @@ upl_rom rom
 
 reg [7:0] nv_prom [0:31];
 always_ff @(posedge clk_60m)
-    if (ioctl_wr && (((ioctl_index == 8'd0)  && (ioctl_addr[24:5] == 20'h00800)) ||
-                     ((ioctl_index == 8'd11) && (ioctl_addr[24:5] == 20'h00000))))
+    if (ioctl_wr && (ioctl_index == 8'd0) && (ioctl_addr[24:5] == 20'h03480))
         nv_prom[ioctl_addr[4:0]] <= ioctl_data;
 assign nv_prom_data = nv_prom[nv_prom_addr];
 
@@ -259,9 +261,52 @@ function automatic int ram_aw(input int n);
     endcase
 endfunction
 
-ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] nk_pr_i, nv_pr_i, xx_pr_i, pool_i;
+ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] nk_pr_i, nv_pr_i, xx_pr_i, brd_pr_i, pool_i;
 ram_pool_pkg::pram_o_t [RAM_BLOCKS-1:0] pool_o;
-assign pool_i = is_xx ? xx_pr_i : is_nova ? nv_pr_i : nk_pr_i;
+assign brd_pr_i = is_xx ? xx_pr_i : is_nova ? nv_pr_i : nk_pr_i;
+
+// hiscore: the main CPU address -> pool block and offset (the boards' own main CPU decode), on port A (the CPU's
+// port on blocks 0, 3, 4). Port A is taken whole while hs_access: a CPU paused mid-write keeps its strobe up.
+//   ninjakd2 / robokid / omegaf  E000-FFFF work (4)        mnight / arkarea  C000-DFFF work (4)
+//   nova2001  A000-A7FF fg (0), E000- work (4)              pkunwar  C000-C7FF work (4)
+//   ninjakun  C000-C7FF fg (0), E000-E7FF shared (3)        raiders5  8800-8FFF fg (0), E000-E7FF shared (3)
+//   xxmissio  C000-C7FF fg (0), E000-FFFF work (4, the main CPU's view: A[12] not swapped)
+wire is_mnight = (set_id >= 8'h06) && (set_id <= 8'h08);
+reg  [3:0]  hs_blk;
+reg  [12:0] hs_off;
+reg         hs_hit;
+
+always_comb begin
+    hs_blk = 4'd4;
+    hs_off = hs_address[12:0];
+    hs_hit = 1'b0;
+    if (is_xx) begin
+        if (hs_address[15:11] == 5'b11000) begin hs_blk = 4'd0; hs_off = {2'b00, hs_address[10:0]}; hs_hit = 1'b1; end
+        else hs_hit = (hs_address[15:13] == 3'b111);
+    end else if (is_nova) begin
+        hs_off = {2'b00, hs_address[10:0]};
+        case (nv_variant)
+            2'd0: if (hs_address[15:11] == 5'b10100) begin hs_blk = 4'd0; hs_hit = 1'b1; end
+                  else hs_hit = (hs_address[15:13] == 3'b111);
+            2'd1: hs_hit = (hs_address[15:11] == 5'b11000);
+            2'd2: if (hs_address[15:11] == 5'b11000) begin hs_blk = 4'd0; hs_hit = 1'b1; end
+                  else begin hs_blk = 4'd3; hs_hit = (hs_address[15:11] == 5'b11100); end
+            default: if (hs_address[15:11] == 5'b10001) begin hs_blk = 4'd0; hs_hit = 1'b1; end
+                  else begin hs_blk = 4'd3; hs_hit = (hs_address[15:11] == 5'b11100); end
+        endcase
+    end else
+        hs_hit = is_mnight ? (hs_address[15:13] == 3'b110) : (hs_address[15:13] == 3'b111);
+end
+
+always_comb begin
+    pool_i = brd_pr_i;
+    for (int k = 0; k < RAM_BLOCKS; k = k + 1)
+        if (hs_access && hs_hit && (hs_blk == k)) begin
+            pool_i[k].a_addr = {3'd0, hs_off};
+            pool_i[k].a_d    = hs_data_in;
+            pool_i[k].a_we   = hs_write;
+        end
+end
 
 genvar ri;
 generate
@@ -282,6 +327,8 @@ generate
     end
 endgenerate
 
+assign hs_data_out = (hs_blk == 4'd0) ? pool_o[0].a_q : (hs_blk == 4'd3) ? pool_o[3].a_q : pool_o[4].a_q;
+
 //////////////////// Boards ////////////////////////////////////////////////////////////////////////////////////////////
 
 wire signed [15:0] nk_sound, nv_sound, xx_sound;
@@ -298,7 +345,7 @@ ninjakd2_board #(.RAM_BLOCKS(RAM_BLOCKS)) ninjakd2_b
 
     .set_id(set_id),
 
-    .keycoin(keycoin), .pad1(pad1), .pad2(pad2), .dsw1(dsw1), .dsw2(dsw2),
+    .keycoin(in_ports[7:0]), .pad1(in_ports[15:8]), .pad2(in_ports[23:16]), .dsw1(in_ports[31:24]), .dsw2(in_ports[39:32]),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
 
     .maincpu_addr(nk_maincpu_addr), .maincpu_bank(maincpu_bank), .maincpu_data(maincpu_data),
@@ -329,7 +376,7 @@ nova2001_board #(.RAM_BLOCKS(RAM_BLOCKS)) nova2001_b
     .pause(pause),
     .variant(nv_variant),
 
-    .keycoin(keycoin), .pad1(pad1), .pad2(pad2), .dsw1(dsw1), .dsw2(dsw2),
+    .in_ports(in_ports),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
 
     .maincpu_addr(nv_maincpu_addr), .maincpu_data(maincpu_data),
@@ -356,7 +403,7 @@ xxmissio_board #(.RAM_BLOCKS(RAM_BLOCKS)) xxmissio_b
     .reset(reset | ~is_xx),
     .pause(pause),
 
-    .keycoin(keycoin), .pad1(pad1), .pad2(pad2), .dsw1(dsw1), .dsw2(dsw2),
+    .in_ports(in_ports),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
 
     .maincpu_addr(xx_maincpu_addr), .maincpu_data(maincpu_data),

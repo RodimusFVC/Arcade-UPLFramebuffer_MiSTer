@@ -21,7 +21,7 @@ module upl_rom
     input                ioctl_wr,
     output               ioctl_wait,
 
-    output reg     [7:0] set_id,
+    input          [7:0] set_id,
 
     input         [15:0] maincpu_addr,
     input          [3:0] maincpu_bank,
@@ -55,41 +55,24 @@ module upl_rom
     output        SDRAM_CLK
 );
 
-    // MRA index map, must match releases/*.mra
-    localparam [7:0] IDX_MAIN = 8'd0,  IDX_SND  = 8'd1,  IDX_CHAR = 8'd2,
-                     IDX_SET  = 8'd5,  IDX_SPR  = 8'd6,  IDX_TIL1 = 8'd7,
-                     IDX_TIL2 = 8'd8,  IDX_TIL3 = 8'd9,  IDX_PCM  = 8'd10,
-                     IDX_PROM = 8'd11, IDX_KEY  = 8'd12;
+    localparam [7:0]  IDX_ROM = 8'd0, IDX_SDR = 8'd2;
+    // index 0: main 0x00000 (fixed 32K, then the 256K bank image), sound 0x48000; the ninjakd2 sets' MC8123 key /
+    // bootleg sound opcodes sit in the bank image's upper half (bank 0x20000+, unused by every set that needs them)
+    localparam [24:0] W_SND = 25'h48000, W_SND_END = 25'h68000;
 
     localparam [23:0] SDR_CHAR = 24'h000000,
                       SDR_SPR  = 24'h040000,
                       SDR_TIL1 = 24'h080000,
                       SDR_TIL2 = 24'h100000,
                       SDR_TIL3 = 24'h180000,
-                      SDR_PCM  = 24'h200000,
-                      SDR_PROM = 24'h210000;
+                      SDR_PCM  = 24'h008000;
 
-    wire in_sdram = (ioctl_index == IDX_CHAR) || (ioctl_index == IDX_SPR)  ||
-                    (ioctl_index == IDX_TIL1) || (ioctl_index == IDX_TIL2) ||
-                    (ioctl_index == IDX_TIL3) || (ioctl_index == IDX_PCM)  ||
-                    (ioctl_index == IDX_PROM);
-
-    reg [23:0] dl_base;
-    always_comb begin
-        case (ioctl_index)
-            IDX_CHAR: dl_base = SDR_CHAR;
-            IDX_SPR : dl_base = SDR_SPR;
-            IDX_TIL1: dl_base = SDR_TIL1;
-            IDX_TIL2: dl_base = SDR_TIL2;
-            IDX_TIL3: dl_base = SDR_TIL3;
-            IDX_PCM : dl_base = SDR_PCM;
-            IDX_PROM: dl_base = SDR_PROM;
-            default : dl_base = 24'd0;
-        endcase
-    end
-
-    always_ff @(posedge clk)
-        if (ioctl_wr && ioctl_index == IDX_SET) set_id <= ioctl_data;
+    wire in_sdram = (ioctl_index == IDX_SDR);
+    wire ld_rom   = (ioctl_index == IDX_ROM);
+    wire w_main   = ld_rom && (ioctl_addr < W_SND);
+    wire w_snd    = ld_rom && (ioctl_addr >= W_SND) && (ioctl_addr < W_SND_END);
+    wire [24:0] snd_a = ioctl_addr - W_SND;
+    wire is_xx    = (set_id == 8'h1A);
 
     wire use_opcodes = (set_id == 8'h01) || (set_id == 8'h02);
 
@@ -99,7 +82,7 @@ module upl_rom
     wire [18:0] mc_off      = ioctl_addr[18:0];
     wire        mc_is_fixed = (mc_off < 19'h08000);
     wire [18:0] mc_bank_off = mc_off - 19'h08000;
-    wire        mc_wr       = ioctl_wr && (ioctl_index == IDX_MAIN);
+    wire        mc_wr       = ioctl_wr && w_main;
 
     wire [7:0] mc_fixed_q, mc_bank_q;
 
@@ -111,22 +94,28 @@ module upl_rom
         .data_b(ioctl_data), .wren_b(mc_wr && mc_is_fixed), .q_b()
     );
 
+    wire [7:0] sc_op_q, sc_lo_q, sc_hi_q;
+
+    // MC8123 key: the MRA stores key 0x0000-0x07FF (opcodes) and 0x1000-0x17FF (data) back to back; A15 = 0 in the
+    // encrypted range, so key_a[11] is never needed
+    wire [12:0] mc_key_a;
+    wire [14:0] sc_op_addr = mc8123 ? {3'd0, mc_key_a[12], mc_key_a[10:0]} : audiocpu_addr[14:0];
+
+    // port B: the MRA load, otherwise the sound CPU's opcode / MC8123 key table at bank 0x20000
     dpram_dc #(.widthad_a(18), .width_a(8)) rom_main_bank
     (
         .clock_a(clk), .address_a(gfx_sel ? gfx_addr : {maincpu_bank, maincpu_addr[13:0]}),
         .data_a(8'd0), .wren_a(1'b0), .q_a(mc_bank_q),
-        .clock_b(clk), .address_b(mc_bank_off[17:0]),
-        .data_b(ioctl_data), .wren_b(mc_wr && !mc_is_fixed), .q_b()
+        .clock_b(clk), .address_b(mc_wr ? mc_bank_off[17:0] : {3'b100, sc_op_addr}),
+        .data_b(ioctl_data), .wren_b(mc_wr && !mc_is_fixed), .q_b(sc_op_q)
     );
 
     assign maincpu_data = maincpu_addr[15] ? mc_bank_q : mc_fixed_q;
     assign gfx_data     = mc_bank_q;
 
-    wire [16:0] sc_off   = ioctl_addr[16:0];
+    wire [16:0] sc_off   = snd_a[16:0];
     wire        sc_is_op = sc_off[16];
-    wire        sc_wr    = ioctl_wr && (ioctl_index == IDX_SND);
-
-    wire [7:0] sc_op_q, sc_lo_q, sc_hi_q;
+    wire        sc_wr    = ioctl_wr && w_snd;
 
     dpram_dc #(.widthad_a(15), .width_a(8)) rom_snd_lo
     (
@@ -146,33 +135,21 @@ module upl_rom
 
     wire [7:0] sc_data_q = audiocpu_addr[15] ? sc_hi_q : sc_lo_q;
 
-    wire [10:0] tbl_num = {audiocpu_addr[14], audiocpu_addr[13], audiocpu_addr[12],
-                           audiocpu_addr[11], audiocpu_addr[10], audiocpu_addr[8],
-                           audiocpu_addr[6],  audiocpu_addr[4],  audiocpu_addr[2],
-                           audiocpu_addr[1],  audiocpu_addr[0]};
-
-    wire [14:0] sc_op_addr = mc8123 ? {3'd0, ~audiocpu_m1, tbl_num} : audiocpu_addr[14:0];
-    wire        key_wr     = ioctl_wr && (ioctl_index == IDX_KEY);
-
-    dpram_dc #(.widthad_a(15), .width_a(8)) rom_snd_opcodes
-    (
-        .clock_a(clk), .address_a(sc_op_addr),
-        .data_a(8'd0), .wren_a(1'b0), .q_a(sc_op_q),
-        .clock_b(clk),
-        .address_b(key_wr ? {3'd0, ioctl_addr[11:0]} : sc_off[14:0]),
-        .data_b(ioctl_data),
-        // bit 15 must gate the write, or 0x18000+ aliases onto 0x0000
-        .wren_b(key_wr || (sc_wr && sc_is_op && !sc_off[15])), .q_b()
-    );
-
     wire [7:0] sc_dec;
 
-    UPLFramebuffer_MC8123 mc8123_dec
+    // chips-repo MC-8123 (rtl/rodimus/mc8123): block RAM key + ROM ports, so vin = 1; dout = decode one clock later
+    mc8123 #(.STAGES(1)) mc8123_dec
     (
-        .val   (sc_data_q),
-        .key   (sc_op_q),
-        .opcode(audiocpu_m1),
-        .dec   (sc_dec)
+        .clk  (clk),
+        .en   (!audiocpu_addr[15]),
+        .m1   (audiocpu_m1),
+        .a    (audiocpu_addr),
+        .key_a(mc_key_a),
+        .key_d(sc_op_q),
+        .din  (sc_data_q),
+        .vin  (1'b1),
+        .dout (sc_dec),
+        .vout ()
     );
 
     assign audiocpu_data = mc8123 ? (audiocpu_addr[15] ? sc_data_q : sc_dec)
@@ -221,7 +198,7 @@ module upl_rom
         case (pick)
             3'd0: cli_byte = SDR_CHAR + {9'd0,  char_sa};
             3'd1: cli_byte = SDR_SPR  + {6'd0,  spr_sa};
-            3'd2: cli_byte = SDR_TIL1 + {5'd0,  tile1_sa};
+            3'd2: cli_byte = (is_xx ? SDR_CHAR : SDR_TIL1) + {5'd0,  tile1_sa};
             3'd3: cli_byte = SDR_TIL2 + {5'd0,  tile2_addr};
             3'd4: cli_byte = SDR_TIL3 + {5'd0,  tile3_addr};
             default: cli_byte = SDR_PCM + {8'd0, pcm_addr};
@@ -267,7 +244,7 @@ module upl_rom
     reg [15:0] sd_dout_d1;
     always_ff @(posedge clk) sd_dout_d1 <= sd_dout;
 
-    wire [23:0] dl_a = dl_base + ioctl_addr[23:0];
+    wire [23:0] dl_a = ioctl_addr[23:0];
     wire        dl_byte = ioctl_wr && in_sdram;
 
     reg [63:0] dl_blk;
@@ -315,8 +292,8 @@ module upl_rom
     sdram_phase_cal #(.POS(7'd80), .LATCH_MASK(4'hF), .QUIET_BITS(21)) phase_cal
     (
         .clk(clk), .por_reset(por_reset),
-        .ref_clr(dl_byte && (ioctl_index == IDX_CHAR) && (ioctl_addr[23:0] == 24'd0)),
-        .ref_wd(dl_byte && (ioctl_index == IDX_CHAR) && ioctl_addr[0]),
+        .ref_clr(dl_byte && (ioctl_addr[23:0] == 24'd0)),
+        .ref_wd(dl_byte && ioctl_addr[0]),
         .ref_w({ioctl_data, dl_blk[7:0]}),
         .ph_auto(ph_auto), .ld_busy(ioctl_download | ld_hold), .dl_active(ioctl_download),
         .blocked(probing),
@@ -379,7 +356,7 @@ module upl_rom
 
             if (ioctl_wr && in_sdram) begin
                 wr_pend <= 1'b1;
-                wr_addr <= dl_base + ioctl_addr[23:0];
+                wr_addr <= ioctl_addr[23:0];
                 wr_data <= ioctl_data;
             end
 

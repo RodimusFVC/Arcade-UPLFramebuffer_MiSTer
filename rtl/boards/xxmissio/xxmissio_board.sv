@@ -9,11 +9,7 @@ module xxmissio_board #(parameter RAM_BLOCKS = 12)
     input                reset,
     input                pause,
 
-    input          [7:0] keycoin,
-    input          [7:0] pad1,
-    input          [7:0] pad2,
-    input          [7:0] dsw1,
-    input          [7:0] dsw2,
+    input         [47:0] in_ports,
 
     input                crt_flip,
     input  signed  [3:0] h_adj,
@@ -165,8 +161,8 @@ always_ff @(posedge clk) begin
     end
 end
 
-wire [7:0] in_p1  = {1'b1, keycoin[0], pad1[5], pad1[4], pad1[0], pad1[1], pad1[2], pad1[3]};
-wire [7:0] in_p2  = {keycoin[6], keycoin[1], pad2[5], pad2[4], pad2[0], pad2[1], pad2[2], pad2[3]};
+wire [7:0] in_p1  = in_ports[7:0];
+wire [7:0] in_p2  = in_ports[15:8];
 wire [7:0] in_st  = {2'b00, stat, ~vblank, 1'b0};
 
 reg [7:0] cpu_din;
@@ -219,8 +215,8 @@ generate
     end
 endgenerate
 
-assign ym_i[0].ioa_in = dsw1;
-assign ym_i[0].iob_in = dsw2;
+assign ym_i[0].ioa_in = in_ports[23:16];
+assign ym_i[0].iob_in = in_ports[31:24];
 assign ym_i[1].ioa_in = 8'hFF;
 assign ym_i[1].iob_in = 8'hFF;
 

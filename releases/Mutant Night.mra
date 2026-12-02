@@ -1,14 +1,21 @@
 <misterromdescription>
     <name>Mutant Night</name>
-    <setname>mnight</setname>
-    <parent>mnight</parent>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Mutant Night</series>
     <year>1987</year>
     <manufacturer>UPL</manufacturer>
-    <series>Mutant Night</series>
     <category>Platform</category>
-    <bootleg>no</bootleg>
+
+    <setname>mnight</setname>
+    <parent>mnight</parent>
     <mameversion>0289</mameversion>
     <rbf>UPLFramebuffer</rbf>
+    <about></about>
 
     <resolution>15kHz</resolution>
     <rotation>horizontal</rotation>
@@ -16,60 +23,69 @@
 
     <players>2 (alternating)</players>
     <joystick>8-way</joystick>
+    <special_controls></special_controls>
     <num_buttons>2</num_buttons>
-    <buttons names="Attack,Jump,Coin,Start 1P,Start 2P,Pause" default="A,B,Select,Start,R,L"/>
+    <buttons names="Attack,Jump,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
 
     <switches default="CF,FF">
-        <dip bits="0" name="Flip Screen" ids="On,Off"/>
-        <dip bits="1" name="Bonus Life" ids="50k and every 80k,30k and every 50k"/>
-        <dip bits="2" name="Difficulty" ids="Difficult,Normal"/>
-        <dip bits="3" name="Infinite Lives" ids="On,Off"/>
-        <dip bits="4" name="Cabinet" ids="Upright,Cocktail"/>
-        <dip bits="5" name="Demo Sounds" ids="On,Off"/>
-        <dip bits="6,7" name="Lives" ids="5,4,2,3"/>
-        <dip bits="8" name="Service Mode" ids="On,Off"/>
-        <dip bits="9" name="Unused" ids="On,Off"/>
-        <dip bits="10" name="Unused" ids="On,Off"/>
-        <dip bits="11" name="Unused" ids="On,Off"/>
-        <dip bits="12" name="Unused" ids="On,Off"/>
-        <dip bits="13,15" name="Coinage" ids="5 Coins/1 Credit,4 Coins/1 Credit,3 Coins/1 Credit,2 Coins/1 Credit,1 Coin/4 Credits,1 Coin/3 Credits,1 Coin/2 Credits,1 Coin/1 Credit"/>
+        <dip name="Flip Screen" bits="0" ids="Off,On" values="1,0"/>
+        <dip name="Bonus Life" bits="1" ids="30k and every 50k,50k and every 80k" values="1,0"/>
+        <dip name="Difficulty" bits="2" ids="Normal,Difficult" values="1,0"/>
+        <dip name="Infinite Lives" bits="3" ids="Off,On" values="1,0"/>
+        <dip name="Cabinet" bits="4" ids="Upright,Cocktail"/>
+        <dip name="Demo Sounds" bits="5" ids="Off,On" values="1,0"/>
+        <dip name="Lives" bits="6,7" ids="2,3,4,5" values="2,3,1,0"/>
+        <dip name="Service Mode" bits="8" ids="Off,On" values="1,0"/>
+        <dip name="Coinage" bits="13,15" ids="5C/1C,4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C" values="0,1,2,3,7,6,5,4"/>
     </switches>
 
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="mnight.zip">
-        <part name="1.j19" crc="56678d14"/>
-        <part name="2.j17" crc="2a73f88e"/>
-        <part name="3.j16" crc="c5e42bb4"/>
-        <part name="4.j14" crc="df6a4f7a"/>
-        <part name="5.j12" crc="9c391d1b"/>
-    </rom>
-
-    <!-- Index 1: ROM -->
-    <rom index="1" md5="none" zip="mnight.zip">
-        <part name="6.j7" crc="a0782a31"/>
+        <part crc="56678d14" name="1.j19"/>
+        <part crc="2a73f88e" name="2.j17"/>
+        <part crc="c5e42bb4" name="3.j16"/>
+        <part crc="df6a4f7a" name="4.j14"/>
+        <part crc="9c391d1b" name="5.j12"/>
+        <part repeat="0x20000">00</part>
+        <part crc="a0782a31" name="6.j7" offset="0x0" length="0xC000"/>
     </rom>
 
     <!-- Index 2: ROM -->
     <rom index="2" md5="none" zip="mnight.zip">
-        <part name="13.b10" crc="8c177a19"/>
+        <part crc="8c177a19" name="13.b10"/>
+        <part repeat="0x38000">00</part>
+        <part crc="4883059c" name="9.e11"/>
+        <part crc="02b91445" name="8.e12"/>
+        <part crc="9f08d160" name="7.e14"/>
+        <part repeat="0x10000">00</part>
+        <part crc="4d37e0f4" name="12.b20"/>
+        <part crc="b22cbbd3" name="11.b22"/>
+        <part crc="65714070" name="10.b23"/>
     </rom>
 
-    <!-- Index 6: ROM -->
-    <rom index="6" md5="none" zip="mnight.zip">
-        <part name="9.e11" crc="4883059c"/>
-        <part name="8.e12" crc="02b91445"/>
-        <part name="7.e14" crc="9f08d160"/>
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            00 00 00 00 FF FF FF CF FF FF 80 80 80 00 01 80
+            13 14 00 00 16 00 11 12 04 03 02 01 05 06 00 00
+            0C 0B 0A 09 0D 0E 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            06
+        </part>
     </rom>
 
-    <!-- Index 7: ROM -->
-    <rom index="7" md5="none" zip="mnight.zip">
-        <part name="12.b20" crc="4d37e0f4"/>
-        <part name="11.b22" crc="b22cbbd3"/>
-        <part name="10.b23" crc="65714070"/>
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            14 CE FE 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 C0 99 00 41 00 20
+            00 00 C0 E6 00 03 00 00
+        </part>
     </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="68"></nvram>
 
-    <!-- Index 5: Config -->
-    <rom index="5"><part>06</part></rom>
-
-    <remark>Mutant Night</remark>
+    <remark>Mutant Night (UPL)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
 </misterromdescription>
