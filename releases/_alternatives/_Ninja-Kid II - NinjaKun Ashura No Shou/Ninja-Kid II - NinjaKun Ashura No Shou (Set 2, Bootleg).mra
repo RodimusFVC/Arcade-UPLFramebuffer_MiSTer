@@ -42,6 +42,17 @@
         <dip name="Coin A" bits="13,15" ids="5 Coins/1 Credit; 15/4,4 Coins/1 Credit; 12/4,3 Coins/1 Credit; 9/4,2 Coins/1 Credit; 6/4,1 Coin/1 Credit; 3/4,1 Coin/2 Credits; 2/6; 3/10,1 Coin/3 Credits; 3/12,1C/4C,5C/1C,4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C" values="0,1,2,3,7,6,5,4,0,1,2,3,7,6,5,4"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            00 00 00 00 FF FF FF 6F FD FF 80 80 80 00 01 80
+            13 14 00 00 16 00 11 12 04 03 02 01 05 06 00 00
+            0C 0B 0A 09 0D 0E 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            01
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="ninjakd2a.zip|ninjakd2.zip">
         <part crc="e6adca65" name="1.3s"/>
@@ -64,17 +75,6 @@
         <part repeat="0x20000">00</part>
         <part crc="41a714b3" name="11.2n"/>
         <part crc="c913c4ab" name="10.2r"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            00 00 00 00 FF FF FF 6F FD FF 80 80 80 00 01 80
-            13 14 00 00 16 00 11 12 04 03 02 01 05 06 00 00
-            0C 0B 0A 09 0D 0E 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            01
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

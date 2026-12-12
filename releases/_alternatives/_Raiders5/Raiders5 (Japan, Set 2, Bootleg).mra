@@ -42,15 +42,6 @@
         <dip name="Swap Controls + Flip Screen" bits="22" ids="Off,On" values="1,0"/>
     </switches>
 
-    <!-- Index 0: ROM -->
-    <rom index="0" md5="none" zip="raiders5ta.zip|raiders5.zip">
-        <part crc="e6264952" name="1.4c"/>
-        <part crc="06f7c5b0" name="2.4d"/>
-        <part crc="30041d58" name="3.11f"/>
-        <part crc="e441931c" name="4.11g"/>
-        <part crc="fb532e4d" name="5.11n"/>
-    </rom>
-
     <!-- Index 1: Config -->
     <rom index="1">
         <part>
@@ -60,6 +51,15 @@
             00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
             19
         </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="raiders5ta.zip|raiders5.zip">
+        <part crc="e6264952" name="1.4c"/>
+        <part crc="06f7c5b0" name="2.4d"/>
+        <part crc="30041d58" name="3.11f"/>
+        <part crc="e441931c" name="4.11g"/>
+        <part crc="fb532e4d" name="5.11n"/>
     </rom>
 
     <!-- Index 3: Hiscore -->

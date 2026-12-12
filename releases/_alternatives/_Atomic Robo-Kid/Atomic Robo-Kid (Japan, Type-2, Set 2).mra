@@ -39,6 +39,17 @@
         <dip name="Coinage" bits="13,15" ids="5C/1C,4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/4C" values="0,1,2,3,7,6,5,4"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            00 00 00 00 FF FF FF CF FF FF 80 80 80 00 01 80
+            13 14 00 00 16 00 11 12 04 03 02 01 05 06 00 00
+            0C 0B 0A 09 0D 0E 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            0B
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="robokidj2.zip|robokid.zip">
         <part crc="969fb951" name="1_rom29.18j" offset="0x0" length="0x8000"/>
@@ -79,17 +90,6 @@
         <part crc="4e340815" name="robokid.16a"/>
         <part crc="f0863106" name="robokid.17a"/>
         <part crc="fdff7441" name="robokid.18a"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            00 00 00 00 FF FF FF CF FF FF 80 80 80 00 01 80
-            13 14 00 00 16 00 11 12 04 03 02 01 05 06 00 00
-            0C 0B 0A 09 0D 0E 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            0B
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

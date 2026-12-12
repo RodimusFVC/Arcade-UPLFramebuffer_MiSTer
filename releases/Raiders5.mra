@@ -42,15 +42,6 @@
         <dip name="Difficulty" bits="23" ids="Normal,Hard" values="1,0"/>
     </switches>
 
-    <!-- Index 0: ROM -->
-    <rom index="0" md5="none" zip="raiders5.zip">
-        <part crc="47cea11f" name="raiders5.1"/>
-        <part crc="eb2ff410" name="raiders5.2"/>
-        <part crc="30041d58" name="raiders3.11f"/>
-        <part crc="e441931c" name="raiders4.11g"/>
-        <part crc="c0895090" name="raiders5.11n"/>
-    </rom>
-
     <!-- Index 1: Config -->
     <rom index="1">
         <part>
@@ -60,6 +51,15 @@
             00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
             17
         </part>
+    </rom>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="raiders5.zip">
+        <part crc="47cea11f" name="raiders5.1"/>
+        <part crc="eb2ff410" name="raiders5.2"/>
+        <part crc="30041d58" name="raiders3.11f"/>
+        <part crc="e441931c" name="raiders4.11g"/>
+        <part crc="c0895090" name="raiders5.11n"/>
     </rom>
 
     <!-- Index 3: Hiscore -->
