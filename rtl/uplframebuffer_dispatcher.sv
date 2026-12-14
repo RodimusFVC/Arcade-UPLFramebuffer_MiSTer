@@ -194,48 +194,15 @@ assign z80r_1_o.a = z80r_1_a;           assign z80r_1_o.dout = z80r_1_do;
 assign z80r_1_o.m1_n = z80r_1_m1_n;     assign z80r_1_o.mreq_n = z80r_1_mreq_n; assign z80r_1_o.iorq_n = z80r_1_iorq_n;
 assign z80r_1_o.rd_n = z80r_1_rd_n;     assign z80r_1_o.wr_n = z80r_1_wr_n;     assign z80r_1_o.rfsh_n = z80r_1_rfsh_n;
 
-// ym2203[0] / ym2203[1]: ninjakd2 sound board, nova2001 AY pair (SSG only), xxmissio
-chip_pool_pkg::ym2203_i_t [1:0] nk_ym2203_i, nv_ym2203_i, xx_ym2203_i, ym2203_i;
-chip_pool_pkg::ym2203_o_t [1:0] ym2203_o;
+// ym2203[0] / ym2203[1]: ninjakd2 sound board, nova2001 AY pair (SSG only), xxmissio; chips-repo ym2203sv
+chip_pool_pkg::ym2203sv_i_t [1:0] nk_ym2203_i, nv_ym2203_i, xx_ym2203_i, ym2203_i;
+chip_pool_pkg::ym2203sv_o_t [1:0] ym2203_o;
 assign ym2203_i = is_xx ? xx_ym2203_i : is_nova ? nv_ym2203_i : nk_ym2203_i;
 
 genvar yi;
 generate
     for (yi = 0; yi < 2; yi = yi + 1) begin : ym
-        wire signed [15:0] snd;
-        wire         [9:0] psg_snd;
-        wire         [7:0] dout, ioa_out, iob_out;
-        wire               irq_n, ioa_oe, iob_oe;
-
-        jt03 ym2203
-        (
-            .rst    (ym2203_i[yi].rst),
-            .clk    (clk_60m),
-            .cen    (ym2203_i[yi].ce),
-            .din    (ym2203_i[yi].din),
-            .addr   (ym2203_i[yi].addr),
-            .cs_n   (ym2203_i[yi].cs_n),
-            .wr_n   (ym2203_i[yi].wr_n),
-            .dout   (dout),
-            .irq_n  (irq_n),
-            .IOA_in (ym2203_i[yi].ioa_in),
-            .IOB_in (ym2203_i[yi].iob_in),
-            .IOA_out(ioa_out), .IOB_out(iob_out), .IOA_oe(ioa_oe), .IOB_oe(iob_oe),
-            .psg_A  (), .psg_B  (), .psg_C  (),
-            .fm_snd (), .psg_snd(psg_snd),
-            .snd    (snd),
-            .snd_sample(),
-            .debug_view()
-        );
-
-        assign ym2203_o[yi].dout    = dout;
-        assign ym2203_o[yi].irq_n   = irq_n;
-        assign ym2203_o[yi].ioa_out = ioa_out;
-        assign ym2203_o[yi].iob_out = iob_out;
-        assign ym2203_o[yi].ioa_oe  = ioa_oe;
-        assign ym2203_o[yi].iob_oe  = iob_oe;
-        assign ym2203_o[yi].psg_snd = psg_snd;
-        assign ym2203_o[yi].snd     = snd;
+        ym2203sv_fleet ym2203 (.clk(clk_60m), .i(ym2203_i[yi]), .o(ym2203_o[yi]));
     end
 endgenerate
 

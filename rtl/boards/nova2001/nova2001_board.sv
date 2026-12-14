@@ -34,8 +34,8 @@ module nova2001_board #(parameter RAM_BLOCKS = 12)
     input  chip_pool_pkg::z80_o_t          z80_o,
     output chip_pool_pkg::z80r_i_t         z80b_i,
     input  chip_pool_pkg::z80_o_t          z80b_o,
-    output chip_pool_pkg::ym2203_i_t [1:0] ym_i,      // 0 = ay1, 1 = ay2
-    input  chip_pool_pkg::ym2203_o_t [1:0] ym_o,
+    output chip_pool_pkg::ym2203sv_i_t [1:0] ym_i,      // 0 = ay1, 1 = ay2
+    input  chip_pool_pkg::ym2203sv_o_t [1:0] ym_o,
     output ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] pr_i,
     input  ram_pool_pkg::pram_o_t [RAM_BLOCKS-1:0] pr_o
 );
@@ -273,9 +273,11 @@ generate
         wire sel = ay_chip ? (ai == 1) : (ai == 0);
         assign ym_i[ai].rst    = cpu_reset;
         assign ym_i[ai].ce     = cen_ay;
+        assign ym_i[ai].ic_n   = 1'b1;
         assign ym_i[ai].cs_n   = ~(ay_wr & sel);
-        assign ym_i[ai].wr_n   = ~(ay_wr & sel);
-        assign ym_i[ai].addr   = ~io_ay_a;
+        assign ym_i[ai].we_n   = ~(ay_wr & sel);
+        assign ym_i[ai].rd_n   = 1'b1;
+        assign ym_i[ai].a0     = ~io_ay_a;
         assign ym_i[ai].din    = cpu_dout;
     end
 endgenerate
@@ -290,8 +292,10 @@ wire [7:0] ay_sy = v_nk ? (ym_o[1].iob_oe ? ym_o[1].iob_out : 8'hFF) : (ym_o[0].
 wire [7:0] scroll_x = pkw ? 8'd0 : v_r5 ? r5_sx : ay_sx;
 wire [7:0] scroll_y = pkw ? 8'd0 : v_r5 ? r5_sy : ay_sy;
 
-wire [10:0] ay_sum = {1'b0, ym_o[0].psg_snd} + {1'b0, ym_o[1].psg_snd};
-assign sound = pause ? 16'sd0 : $signed({1'b0, ay_sum, 4'd0}) - 16'sd16384;
+// Mix levels: each AY x 0.25 (ninjakun 0.20), all three channels (1.0 = 32768; weights in 1/128)
+wire [16:0] ay_sum = ym_o[0].ssg_a + ym_o[0].ssg_b + ym_o[0].ssg_c + ym_o[1].ssg_a + ym_o[1].ssg_b + ym_o[1].ssg_c;
+wire [23:0] ay_w   = ay_sum * (v_nk ? 24'd26 : 24'd32);
+assign sound = pause ? 16'sd0 : (ay_w[23:7] > 17'd32767) ? 16'sd32767 : $signed({1'b0, ay_w[21:7]});
 
 wire [10:0] a11 = A[10:0];
 

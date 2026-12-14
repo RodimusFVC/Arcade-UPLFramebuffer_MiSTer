@@ -1,0 +1,52 @@
+Copyright (C) 2026 Rodimus
+
+fmsv: the FM synthesis engine shared by our Yamaha FM chips (ym2151sv, ym3526sv), in SystemVerilog, own design from
+the behaviour of the MAME model (the ymfm library's fm_operator / fm_engine parts every ymfm chip shares).
+
+Upstream attribution
+--------------------
+  rtl/fmsv*.sv (behaviour; the sine / power / envelope-increment tables in rtl/fmsv_tables.sv are generated from ymfm's
+  source by verify/gen_tables.py), verify/mame/*, verify/gen_tables.py
+    derived from : MAME 3rdparty/ymfm/src/ymfm_fm.ipp, ymfm_fm.h, ymfm.h
+    authors      : Aaron Giles (ymfm: "Copyright (c) 2021, Aaron Giles")
+    license      : BSD-3-Clause (ymfm's own licence text: verify/mame/3rdparty/ymfm/LICENSE, kept unchanged)
+
+  The modules were split out of our own ym2151sv (envelope, operator output, output format, tables) and ym3526sv
+  (2026-12-03); verify/Makefile is ours.
+
+Not derived from any other FPGA implementation.
+
+Everything in this folder is distributed under the BSD 3-Clause License below.
+
+BSD 3-Clause License
+--------------------
+
+Copyright (c) 2026 Rodimus
+Copyright (c) 2021, Aaron Giles
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

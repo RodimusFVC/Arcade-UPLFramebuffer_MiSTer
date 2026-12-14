@@ -52,8 +52,8 @@ module board_template #(parameter RAM_BLOCKS = 12)
     input  chip_pool_pkg::z80_o_t          z80r_0_o,
     output chip_pool_pkg::z80r_i_t         z80r_1_i,
     input  chip_pool_pkg::z80_o_t          z80r_1_o,
-    output chip_pool_pkg::ym2203_i_t [1:0] ym2203_i,
-    input  chip_pool_pkg::ym2203_o_t [1:0] ym2203_o,
+    output chip_pool_pkg::ym2203sv_i_t [1:0] ym2203_i,
+    input  chip_pool_pkg::ym2203sv_o_t [1:0] ym2203_o,
 
     // ---- Shared RAM pool
     output ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] pr_i,

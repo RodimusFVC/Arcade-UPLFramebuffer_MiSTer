@@ -198,8 +198,8 @@ typedef struct packed {
     logic        inte;                    // IFF1 (an 8080 board's INTE pin)
 } z80pa_o_t;
 
-// SN76489 family PSG: chips-repo sn76489sv (VARIANT = the chip) or jt89 (INTERPOL16 0, MODE 0), same pins. sn76489sv's
-// sound is the real chip's 0..1020 (jt89: +-1020). rst is on the bus: some boards reset their PSGs on power-on only
+// SN76489 family PSG: chips-repo sn76489sv (VARIANT = the chip). Its sound is the real
+// chip's 0..1020 (unipolar: the board removes the DC). rst is on the bus: some boards reset their PSGs on power-on only
 typedef struct packed {
     logic        rst;
     logic        ce;
@@ -209,7 +209,7 @@ typedef struct packed {
 } sn76489_i_t;
 
 typedef struct packed {
-    logic [10:0] sound;                 // signed field: sn76489sv 0..1020, jt89 +-1020
+    logic [10:0] sound;                 // sn76489sv drives 0..1020
     logic        ready;
 } sn76489_o_t;
 
@@ -319,7 +319,7 @@ typedef struct packed {
     logic [11:0] pmem_a;
 } mcs48bus_o_t;
 
-// MC6800 / M6802 (jt680x, 6802 microcode; ext_halt and the 6801 on-chip interrupts inactive). rst is on the bus:
+// MC6800 / M6802 (chips-repo m6800sv; ext_halt and the 6801 on-chip interrupts inactive). rst is on the bus:
 // Space Invaders' 8080 board resets it with its watchdog and holds it in reset on sets that do not use it
 typedef struct packed {
     logic        rst;
@@ -369,53 +369,6 @@ typedef struct packed {
     logic  [7:0] p1_out, p2_out, p3_out, p4_out, p5_out, p6_out, p7_out;
     logic  [7:0] p1_ddr, p2_ddr, p3_ddr, p4_ddr, p5_ddr, p6_ddr, p7_ddr;
 } m680x_o_t;
-
-// MC6803 (rtl/rodimus/m6803 around jt680x, 6801 microcode): expanded multiplexed mode, external ROM; on-chip
-// registers 0x00-0x1F and RAM 0x80-0xFF, everything else is an external access (x_cs). cen = crystal rate (4 x E)
-typedef struct packed {
-    logic        cen;
-    logic        irq;
-    logic        nmi;
-    logic  [7:0] xdin;
-    logic  [7:0] p1_in;
-    logic  [4:0] p2_in;
-    logic  [2:0] mode;
-} m6803_i_t;
-
-typedef struct packed {
-    logic [15:0] addr;
-    logic  [7:0] dout;
-    logic        wr;
-    logic        x_cs;
-    logic  [7:0] p1_out;
-    logic  [4:0] p2_out;
-} m6803_o_t;
-
-// HD63701 (jtframe_6801mcu, MODEL "HD63701V"): rom_data comes from the dispatcher's ROM block
-typedef struct packed {
-    logic        rst;
-    logic        cen;
-    logic        cen_tmr;
-    logic        irq;
-    logic        nmi;
-    logic  [7:0] xdin;
-    logic  [7:0] p1_din;
-    logic  [4:0] p2_din;
-    logic  [7:0] p3_din;
-    logic  [7:0] p4_din;
-} hd63701_i_t;
-
-typedef struct packed {
-    logic [15:0] addr;
-    logic  [7:0] dout;
-    logic        wr;
-    logic        x_cs;
-    logic        ba;
-    logic  [7:0] p1_dout;
-    logic  [4:0] p2_dout;
-    logic  [7:0] p3_dout;
-    logic  [7:0] p4_dout;
-} hd63701_o_t;
 
 // Namco CUS30 (jtcus30): b* = main CPU bus, s* = sound CPU bus; snd_l / snd_r are signed
 typedef struct packed {
@@ -596,20 +549,6 @@ typedef struct packed {
     logic [11:0] signal;                // signed
 } msm5205_o_t;
 
-// MSM5205 ADPCM (rtl/sound/jt5205, Jose Tejada): cen = the chip's 384 kHz clock, sel = S1/S2 prescaler pins,
-// rst = RESET pin. irq = the VCK strobe (sample rate) that feeds the sound CPU's NMI; vclk = the VCK pin level.
-typedef struct packed {
-    logic        rst;
-    logic        cen;
-    logic  [1:0] sel;
-    logic  [3:0] din;
-} jt5205_i_t;
-
-typedef struct packed {
-    logic [11:0] sound;                 // signed
-    logic        irq;
-    logic        vclk;
-} jt5205_o_t;
 
 // Z80 / 8085 (t80sv_T80pa_phx, Mode 0: runtime I8080 = 8080 mode, I8085 = 8085 RIM / SIM / SOD and the RST 5.5 / 6.5 /
 // 7.5 / TRAP interrupts). BUSRQ_n inactive. rst = a board-driven reset pulse: every dispatcher ORs it into the CPU reset
@@ -849,30 +788,6 @@ typedef struct packed {
     logic        sk;
     logic        sk_en;
 } t400_o_t;
-
-// YM2203 (jt03, YM2203_LUMPED 0). rst is on the bus: ninjakd2's sound reset. The SSG is AY-3-8910 register- and
-// port-compatible, so the pair can also stand in for two AY8910s
-typedef struct packed {
-    logic        rst;
-    logic        ce;
-    logic        cs_n;
-    logic        wr_n;
-    logic        addr;
-    logic  [7:0] din;
-    logic  [7:0] ioa_in;
-    logic  [7:0] iob_in;
-} ym2203_i_t;
-
-typedef struct packed {
-    logic  [7:0] dout;
-    logic        irq_n;
-    logic  [7:0] ioa_out;
-    logic  [7:0] iob_out;
-    logic        ioa_oe;                // port is an output (SSG register 7 bit 6 / 7)
-    logic        iob_oe;
-    logic  [9:0] psg_snd;               // SSG only, unsigned
-    logic [15:0] snd;                   // FM + SSG, signed
-} ym2203_o_t;
 
 // Yamaha YM2608 OPNA (rtl/rodimus/ym2608sv on ym2203sv_core OPNA + fmsv, ours; SSG inside the chip). rst = power-on;
 // ic_n falling edge = /IC reset. ce = master clock enable (8 MHz on wc90). cs_n / we_n: a write happens when the

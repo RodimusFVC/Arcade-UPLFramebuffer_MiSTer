@@ -36,8 +36,8 @@ module xxmissio_board #(parameter RAM_BLOCKS = 12)
     input  chip_pool_pkg::z80_o_t          z80_o,
     output chip_pool_pkg::z80r_i_t         z80b_i,
     input  chip_pool_pkg::z80_o_t          z80b_o,
-    output chip_pool_pkg::ym2203_i_t [1:0] ym_i,      // 0 = ym1 (DSW ports), 1 = ym2 (scroll ports)
-    input  chip_pool_pkg::ym2203_o_t [1:0] ym_o,
+    output chip_pool_pkg::ym2203sv_i_t [1:0] ym_i,      // 0 = ym1 (DSW ports), 1 = ym2 (scroll ports)
+    input  chip_pool_pkg::ym2203sv_o_t [1:0] ym_o,
     output ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] pr_i,
     input  ram_pool_pkg::pram_o_t [RAM_BLOCKS-1:0] pr_o
 );
@@ -208,9 +208,11 @@ generate
         wire sel = (A[1] == (yi == 1));
         assign ym_i[yi].rst  = reset;
         assign ym_i[yi].ce   = cen_ym;
+        assign ym_i[yi].ic_n = 1'b1;
         assign ym_i[yi].cs_n = ~(ym_wr & sel);
-        assign ym_i[yi].wr_n = ~(ym_wr & sel);
-        assign ym_i[yi].addr = A[0];
+        assign ym_i[yi].we_n = ~(ym_wr & sel);
+        assign ym_i[yi].rd_n = 1'b1;
+        assign ym_i[yi].a0   = A[0];
         assign ym_i[yi].din  = cpu_dout;
     end
 endgenerate
@@ -223,8 +225,13 @@ assign ym_i[1].iob_in = 8'hFF;
 wire [7:0] xscroll = ym_o[1].ioa_oe ? ym_o[1].ioa_out : 8'hFF;
 wire [7:0] yscroll = ym_o[1].iob_oe ? ym_o[1].iob_out : 8'hFF;
 
-wire signed [16:0] snd_sum = {ym_o[0].snd[15], ym_o[0].snd} + {ym_o[1].snd[15], ym_o[1].snd};
-assign sound = pause ? 16'sd0 : snd_sum[16:1];
+// Mix levels: each YM2203 SSG channel x 0.15, FM x 0.40 (1.0 = 32768; weights in 1/128)
+wire signed [23:0] p_ssg = ($signed({1'b0, ym_o[0].ssg_a}) + $signed({1'b0, ym_o[0].ssg_b}) + $signed({1'b0, ym_o[0].ssg_c})
+                          + $signed({1'b0, ym_o[1].ssg_a}) + $signed({1'b0, ym_o[1].ssg_b}) + $signed({1'b0, ym_o[1].ssg_c}))
+                          * 24'sd19;
+wire signed [23:0] p_fm  = ($signed(ym_o[0].fm) + $signed(ym_o[1].fm)) * 24'sd51;
+wire signed [17:0] snd_sum = $signed(p_ssg[23:7]) + $signed(p_fm[23:7]);
+assign sound = pause ? 16'sd0 : (snd_sum > 18'sd32767) ? 16'sd32767 : (snd_sum < -18'sd32768) ? -16'sd32768 : snd_sum[15:0];
 
 wire [4:0]  bg_wx  = A[4:0] + xscroll[7:3];
 
